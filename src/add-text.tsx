@@ -4,13 +4,14 @@ import {
   Clipboard,
   Form,
   Icon,
+  LocalStorage,
   Toast,
   closeMainWindow,
   getPreferenceValues,
   showToast,
 } from "@raycast/api";
 import { FormValidation, showFailureToast, useForm } from "@raycast/utils";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { listNoteTitles, writeEntry } from "./lib/notes";
 import { TemplateError, renderToText, renderToHtml } from "./lib/template";
@@ -34,6 +35,9 @@ type FormValues = {
 /** Dropdown sentinel that reveals the "new note title" field. */
 const CREATE_NEW = "__create_new__";
 
+/** LocalStorage key for the note the user last wrote to. */
+const LAST_NOTE_KEY = "lastUsedNote";
+
 export default function AddTemplatedText() {
   const { defaultNote, defaultFolder, allowHtml } = getPreferenceValues<Preferences>();
   const [templates, setTemplates] = useState<NoteTemplate[]>([]);
@@ -42,6 +46,9 @@ export default function AddTemplatedText() {
   const [notesLoading, setNotesLoading] = useState(true);
   const [previewText, setPreviewText] = useState("");
   const [previewTemplateId, setPreviewTemplateId] = useState("");
+  const [lastNote, setLastNote] = useState<string | undefined>(undefined);
+  const [prefsReady, setPrefsReady] = useState(false);
+  const initializedRef = useRef(false);
 
   useEffect(() => {
     loadTemplates()
@@ -50,6 +57,13 @@ export default function AddTemplatedText() {
         setPreviewTemplateId(getDefaultTemplate(loaded).id);
       })
       .finally(() => setIsLoading(false));
+  }, []);
+
+  // Load the last note the user wrote to so the dropdown can open to it.
+  useEffect(() => {
+    LocalStorage.getItem<string>(LAST_NOTE_KEY)
+      .then((value) => setLastNote(value || undefined))
+      .finally(() => setPrefsReady(true));
   }, []);
 
   const { itemProps, handleSubmit, values, setValue } = useForm<FormValues>({
@@ -79,6 +93,8 @@ export default function AddTemplatedText() {
           entryHtml,
           prepend: values.prepend,
         });
+        await LocalStorage.setItem(LAST_NOTE_KEY, noteTitle);
+        setLastNote(noteTitle);
         await closeMainWindow();
         await showToast({ style: Toast.Style.Success, title: `Added text to “${noteTitle}”` });
         setValue("text", "");
@@ -107,23 +123,29 @@ export default function AddTemplatedText() {
 
   const selectedNoteTitle = values.noteSelection === CREATE_NEW ? values.newNoteTitle : values.noteSelection;
 
-  // (Re)load the list of existing notes whenever the folder changes, keeping the
-  // dropdown selection valid — falls back to the default note or "Create new".
+  // (Re)load the list of existing notes whenever the folder changes. On first
+  // load the dropdown opens to your last used note (or the default note),
+  // falling back to "Create new" when neither exists in the folder.
   useEffect(() => {
+    if (!prefsReady) return;
     let cancelled = false;
     setNotesLoading(true);
     listNoteTitles(values.folder.trim())
       .then((titles) => {
         if (cancelled) return;
         setNoteTitles(titles);
-        if (values.noteSelection !== CREATE_NEW && !titles.includes(values.noteSelection)) {
-          if (defaultNote && titles.includes(defaultNote)) {
-            setValue("noteSelection", defaultNote);
-          } else {
+        const preferred = lastNote ?? defaultNote;
+        const current = values.noteSelection;
+        const invalid = current !== CREATE_NEW && !titles.includes(current);
+        if (!initializedRef.current || invalid) {
+          if (preferred && titles.includes(preferred)) {
+            setValue("noteSelection", preferred);
+          } else if (invalid) {
             setValue("noteSelection", CREATE_NEW);
-            if (!values.newNoteTitle) setValue("newNoteTitle", defaultNote);
+            if (!values.newNoteTitle) setValue("newNoteTitle", preferred);
           }
         }
+        initializedRef.current = true;
       })
       .catch((error) => {
         if (!cancelled) showFailureToast(error, { title: "Could not list notes" });
@@ -134,7 +156,7 @@ export default function AddTemplatedText() {
     return () => {
       cancelled = true;
     };
-  }, [values.folder]);
+  }, [values.folder, prefsReady]);
 
   const preview = useMemo(() => {
     const template = templates.find((t) => t.id === previewTemplateId);
