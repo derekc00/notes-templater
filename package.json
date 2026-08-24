@@ -1,0 +1,102 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "notes-templater",
+  "title": "Notes Templater",
+  "description": "Append or prepend templated, token-expanded text to an Apple Note.",
+  "icon": "command-icon.png",
+  "author": "derekchang",
+  "categories": [
+    "Productivity"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "capture",
+      "title": "Quick Capture to Note",
+      "subtitle": "Notes Templater",
+      "description": "Instantly add text to your default note using your default template.",
+      "mode": "no-view",
+      "keywords": [
+        "quote",
+        "append",
+        "log",
+        "capture"
+      ],
+      "arguments": [
+        {
+          "name": "text",
+          "type": "text",
+          "placeholder": "Text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "add-text",
+      "title": "Add Templated Text to Note",
+      "subtitle": "Notes Templater",
+      "description": "Pick a note and a template, preview the result, then write it.",
+      "mode": "view",
+      "keywords": [
+        "append",
+        "prepend",
+        "template"
+      ]
+    },
+    {
+      "name": "manage-templates",
+      "title": "Manage Note Templates",
+      "subtitle": "Notes Templater",
+      "description": "Create, edit, and delete the templates used to format captured text.",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "defaultNote",
+      "title": "Default Note",
+      "type": "textfield",
+      "default": "Quick Notes",
+      "description": "Title of the note Quick Capture writes to. Created on first use if missing.",
+      "required": false
+    },
+    {
+      "name": "defaultFolder",
+      "title": "Default Folder",
+      "type": "textfield",
+      "default": "",
+      "description": "Folder in your default Notes account. Leave blank to use the account root.",
+      "required": false
+    },
+    {
+      "name": "allowHtml",
+      "title": "Template HTML",
+      "type": "checkbox",
+      "default": true,
+      "label": "Allow inline HTML in templates",
+      "description": "Lets templates use tags like <b> and <i>. Substituted token values are always escaped.",
+      "required": false
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.104.19",
+    "@raycast/utils": "^2.2.6",
+    "date-fns": "^4.4.0"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.1.1",
+    "@types/node": "^25.9.1",
+    "@types/react": "^19.2.16",
+    "eslint": "^10.4.1",
+    "prettier": "^3.8.3",
+    "typescript": "^6.0.3"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "lint": "ray lint",
+    "fix-lint": "ray lint --fix",
+    "typecheck": "tsc --noEmit",
+    "publish": "npx @raycast/api@latest publish"
+  }
+}
