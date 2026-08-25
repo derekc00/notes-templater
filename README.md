@@ -1,18 +1,27 @@
 # Notes Templater
 
-Append or prepend **templated** text to an Apple Note from Raycast.
+Add templated text to an Apple Note from Raycast.
 
-Where the built-in Apple Notes extension's _Add Text to Note_ drops your raw text at the
-bottom of a note, this one runs the text through a template first — so every entry lands
-with the timestamp, prefix and formatting you decided on once.
+The extension puts your text into a template first. Each entry then gets the timestamp, the prefix, and the format that you set one time. The built-in Apple Notes extension adds only your raw text to the end of a note.
 
 ## Commands
 
-| Command                        | Mode    | What it does                                                                                                             |
-| ------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------ |
-| **Quick Capture to Note**      | no-view | Takes one text argument, renders it with your default template, appends to your default note. Bind a hotkey to this one. |
-| **Add Templated Text to Note** | view    | Full form: pick note, folder, template, multi-line text, top/bottom, with a live preview.                                |
-| **Manage Note Templates**      | view    | Create, edit, delete templates. Mark one as the Quick Capture default.                                                   |
+| Command                        | Mode    | Function                                                                                                          |
+| ------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Quick Capture to Note**      | no-view | The command takes one text argument. It renders the text with your default template. It adds the result to your default note. Assign a hotkey to this command. |
+| **Add Templated Text to Note** | view    | The command shows a form. Select the note, the folder, the template, and the position. Type the text. See a live preview. |
+| **Manage Note Templates**      | view    | Create, edit, and delete templates. Set one template as the Quick Capture default.                               |
+
+## Select the note
+
+The **Add Templated Text to Note** command has these controls for the note:
+
+- **Select a note from the dropdown.** The dropdown shows the notes in the selected folder.
+- **Make a new note.** Select **Create new note…** in the dropdown. A new field appears. Type the title of the new note. The extension creates the note when you submit the form.
+- **The extension remembers the last note that you wrote to.** The dropdown opens to that note the next time.
+  1. If the last note does not exist, the dropdown opens to the default note.
+  2. If the default note does not exist, the dropdown shows **Create new note…**.
+- **The cursor starts in the Text field.** Type the text immediately. You do not have to click or press Tab.
 
 ## Templates and tokens
 
@@ -23,84 +32,69 @@ A template is plain text with `{{tokens}}` in it. For example:
 {{text}}
 ```
 
-produces
+The template makes this result:
 
 > **Aug 24, 2026 at 3:04 PM**
 > Whatever you typed
 
-| Token              | Meaning                                   |
-| ------------------ | ----------------------------------------- |
-| `{{text}}`         | The text you typed in the prompt          |
-| `{{date}}`         | Date, default `yyyy-MM-dd`                |
-| `{{date:PATTERN}}` | Date in a specific pattern                |
-| `{{time}}`         | Time, default `HH:mm`                     |
-| `{{time:PATTERN}}` | Time in a specific pattern                |
-| `{{datetime}}`     | Date and time, default `yyyy-MM-dd HH:mm` |
-| `{{note}}`         | Title of the note being written to        |
-| `{{clipboard}}`    | Current clipboard contents                |
+| Token              | Function                                   |
+| ------------------ | ------------------------------------------ |
+| `{{text}}`         | The text that you type in the prompt       |
+| `{{date}}`         | The date. The default is `yyyy-MM-dd`.     |
+| `{{date:PATTERN}}` | The date in a specified pattern            |
+| `{{time}}`         | The time. The default is `HH:mm`.          |
+| `{{time:PATTERN}}` | The time in a specified pattern            |
+| `{{datetime}}`     | The date and the time. The default is `yyyy-MM-dd HH:mm`. |
+| `{{note}}`         | The title of the note                      |
+| `{{clipboard}}`    | The current contents of the clipboard      |
 
-Token names are case-insensitive and tolerate inner whitespace (`{{ Text }}` works).
+Token names are not case-sensitive. Token names allow inner spaces. For example, `{{ Text }}` is correct.
 
 ### Date patterns
 
-Patterns use **Unicode / `date-fns`** syntax, not `strftime`:
+Patterns use **Unicode** syntax from `date-fns`. Patterns do not use `strftime`.
 
-|                   |                                  |
-| ----------------- | -------------------------------- |
-| `yyyy` `yy`       | year                             |
-| `MMMM` `MMM` `MM` | month name / short name / number |
-| `dd` `d`          | day of month                     |
-| `EEEE` `EEE`      | weekday name / short name        |
-| `HH` `H`          | hour, 24-hour                    |
-| `hh` `h`          | hour, 12-hour                    |
-| `mm`              | minute                           |
-| `a`               | AM/PM                            |
+|                   |                                      |
+| ----------------- | ------------------------------------ |
+| `yyyy` `yy`       | The year                             |
+| `MMMM` `MMM` `MM` | The month name, short name, or number |
+| `dd` `d`          | The day of the month                 |
+| `EEEE` `EEE`      | The weekday name or short name       |
+| `HH` `H`          | The hour, in 24-hour format          |
+| `hh` `h`          | The hour, in 12-hour format          |
+| `mm`              | The minute                           |
+| `a`               | AM or PM                             |
 
-Wrap literal words in single quotes so they aren't read as pattern letters:
-`{{date:EEEE 'the' d}}` → `Monday the 24`.
+Put literal words in single quotes. Then the extension does not read the words as pattern letters. For example, `{{date:EEEE 'the' d}}` makes `Monday the 24`.
 
-> **The one real trap:** `YYYY` is the ISO _week-numbering_ year and `DD` is the _day of
-> the year_. They are almost never what you want, and they diverge from `yyyy`/`dd` only
-> a few days a year — which is exactly what makes the bug hard to spot. The extension
-> rejects both with a message telling you to use lowercase.
+> **Caution:** Do not use `YYYY` or `DD`. `YYYY` is the ISO week-numbering year. `DD` is the day of the year. These values are almost never correct. These values are different from `yyyy` and `dd` on only a few days each year. This makes the error difficult to find. The extension rejects both patterns. It shows a message that tells you to use lowercase letters.
 
 ### HTML in templates
 
-Apple Notes stores note bodies as HTML, so templates may contain inline tags like
-`<b>`, `<i>` and `<a href>`. Turn this off in preferences if you'd rather templates be
-literal text.
+Apple Notes stores note bodies as HTML. Thus a template can contain inline tags such as `<b>`, `<i>`, and `<a href>`. To make templates use literal text, turn off this option in the preferences.
 
-Substituted **token values are always escaped**, whether or not HTML is allowed. A quote
-containing `<script>` or `&` is inserted as visible text and can never inject markup into
-your note.
+The extension always escapes the token values. This is true when HTML is on and when HTML is off. A quote that contains `<script>` or `&` becomes visible text. The quote can never add markup to your note.
 
-Keep hand-written HTML _inline_. Newlines in a template already become separate blocks,
-so adding your own `<div>` or `<p>` nests blocks and Notes renders it oddly.
+Keep hand-written HTML _inline_. A newline in a template becomes a separate block. If you add a `<div>` tag or a `<p>` tag, the blocks nest and Notes shows them incorrectly.
 
-## Behaviour worth knowing
+## Important behavior
 
-- **The note is created if it doesn't exist**, in your default Notes account, with the
-  note title as an `<h1>` first line.
-- **"Add at the top" inserts below the first line, not above it.** Notes derives a note's
-  displayed title from its first line, so a true prepend would silently rename the note
-  every time you captured something.
-- **Folders** are looked up in the default account and created if missing. Blank means the
-  account root.
-- The first run triggers a macOS **Automation** permission prompt for Notes. Approve it.
-- Unlike the official Apple Notes extension, this one never reads `NoteStore.sqlite`, so
-  it does **not** need Full Disk Access. The trade-off is that it talks to Notes over
-  AppleScript, which is slower on large libraries.
+- **The extension creates the note if the note does not exist.** The extension uses your default Notes account. The extension puts the note title on the first line as an `<h1>` heading.
+- **"Add at the top" puts the text below the first line. It does not put the text above the first line.** Notes uses the first line of a note as the title. A true prepend renames the note each time that you capture text.
+- **The extension looks for the folder in the default account. The extension creates the folder if the folder does not exist.** A blank folder means the account root.
+- **Approve the macOS Automation permission.** macOS shows this prompt for Notes on the first run.
+- **The extension does not need Full Disk Access.** The official Apple Notes extension reads `NoteStore.sqlite`, but this extension does not. This extension uses AppleScript to talk to Notes. AppleScript is slower on large libraries.
 
 ## Development
 
 ```bash
 npm install
-npm run dev        # loads the extension into Raycast
+npm run dev        # This loads the extension into Raycast.
 npm run typecheck
 npm run lint
 ```
 
-`npm run dev` requires macOS with Raycast installed.
+The `npm run dev` command needs macOS with Raycast installed.
 
 ## License
 
