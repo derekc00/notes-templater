@@ -229,6 +229,7 @@ export default function AddTemplatedText() {
         {...itemProps.text}
         title="Text"
         placeholder="Whatever {{text}} should expand to"
+        autoFocus
         onChange={(value) => {
           itemProps.text.onChange?.(value);
           setPreviewText(value);
