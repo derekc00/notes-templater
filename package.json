@@ -4,7 +4,7 @@
   "title": "Notes Templater",
   "description": "Append or prepend templated, token-expanded text to an Apple Note.",
   "icon": "command-icon.png",
-  "author": "derekchang",
+  "author": "derek_chang",
   "categories": [
     "Productivity"
   ],
