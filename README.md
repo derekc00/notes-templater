@@ -4,6 +4,25 @@ Add templated text to an Apple Note from Raycast.
 
 The extension puts your text into a template first. Each entry then gets the timestamp, the prefix, and the format that you set one time. The built-in Apple Notes extension adds only your raw text to the end of a note.
 
+## Install from GitHub
+
+Use these steps to install the extension as a developer extension. You do not need a Raycast Store account.
+
+1. Install Raycast on macOS.
+2. Install Node.js.
+3. Clone the repository:
+   ```bash
+   git clone https://github.com/derekc00/notes-templater.git
+   cd notes-templater
+   ```
+4. Install the dependencies and start the extension:
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+The extension then appears in Raycast. The `npm run dev` command must run while you use the extension. To stop the command, press `Ctrl+C`.
+
 ## Commands
 
 | Command                        | Mode    | Function                                                                                                          |
