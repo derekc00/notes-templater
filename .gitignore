@@ -4,3 +4,4 @@ raycast-env.d.ts
 .swiftpm
 compiled_raycast_swift
 dist
+.context.md
